@@ -1,0 +1,22 @@
+[
+  {
+    "id": "ed4a8d1d-ded8-433e-9568-8ac8428270ca",
+    "name": "backend"
+  },
+  {
+    "id": "db4eb63f-574a-45bb-ab28-98889e28516e",
+    "name": "fullstack"
+  },
+  {
+    "id": "c9b0ac4e-6014-485c-b1f8-e968d868d9e8",
+    "name": "frontend"
+  },
+  {
+    "id": "94732da5-f54f-4ca9-b4ec-9b5340c16705",
+    "name": "devops"
+  },
+  {
+    "id": "6223ef5e-bd6c-4969-97b6-e1029ee362ca",
+    "name": "ai-engineer"
+  }
+]
