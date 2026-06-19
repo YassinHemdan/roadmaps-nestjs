@@ -1,7 +1,6 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, BadRequestException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model, QueryFilter } from 'mongoose';
-import { CreateTopicDto } from '../dtos/request/create-topic.dto';
+import { Model, Types } from 'mongoose';
 import { Topic, TopicDocument } from '../schemas/topic.schema';
 
 @Injectable()
@@ -11,26 +10,17 @@ export class TopicsRepository {
     private readonly topicModel: Model<TopicDocument>,
   ) {}
 
-  async create(createTopicDto: CreateTopicDto): Promise<Topic> {
-    const createdTopic = new this.topicModel({
-      ...createTopicDto,
-      resources: createTopicDto.resources ?? [],
-      childTopics: createTopicDto.childTopics ?? [],
-    });
-
-    return createdTopic.save();
+  async findByTopicId(topicId: string): Promise<Topic | null> {
+    return this.topicModel.findOne({ topicId }).lean().exec();
   }
 
-  async findAll(filter: QueryFilter<TopicDocument> = {}): Promise<Topic[]> {
-    return this.topicModel.find(filter).exec();
-  }
-
-  async findById(id: string): Promise<Topic | null> {
-    return this.topicModel.findOne({ id }).exec();
-  }
-
-  async existsById(id: string): Promise<boolean> {
-    const topic = await this.topicModel.exists({ id });
-    return !!topic;
+  async findByRoadmapId(roadmapId: string): Promise<Topic[]> {
+    if (!Types.ObjectId.isValid(roadmapId)) {
+      throw new BadRequestException(`Invalid roadmapId: ${roadmapId}`);
+    }
+    return this.topicModel
+      .find({ roadmapId: new Types.ObjectId(roadmapId) })
+      .lean()
+      .exec();
   }
 }

@@ -1,41 +1,64 @@
-import {
-  ConflictException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
-import { CreateRoadmapDto } from './dtos/request/create-roadmap.dto';
+import { Injectable, NotFoundException } from '@nestjs/common';
+
 import { RoadmapsRepository } from './repositories/roadmaps.repository';
-import { Roadmap } from './schemas/roadmap.schema';
+import { TopicsRepository } from '../topics/repositories/topics.repository';
+import {
+  RoadmapTreeDtoResponse,
+  TopicTreeDto,
+} from './dtos/response/roadmapTree.dto';
+import { Topic } from '../topics/schemas/topic.schema';
+import { toRoadmapTreeDto, toTopicTreeDto } from './mappers/roadmap.mapper';
+import { RoadmapResponseDto } from './dtos/response/roadmap.dto';
 
 @Injectable()
 export class RoadmapsService {
-  constructor(private readonly roadmapsRepository: RoadmapsRepository) {}
+  constructor(
+    private readonly roadmapsRepository: RoadmapsRepository,
+    private readonly topicsRepository: TopicsRepository,
+  ) {}
 
-  async create(createRoadmapDto: CreateRoadmapDto): Promise<Roadmap> {
-    const roadmapExists = await this.roadmapsRepository.existsById(
-      createRoadmapDto.id,
-    );
-
-    if (roadmapExists) {
-      throw new ConflictException(
-        `Roadmap with ID ${createRoadmapDto.id} already exists`,
-      );
-    }
-
-    return this.roadmapsRepository.create(createRoadmapDto);
+  async findAll(): Promise<RoadmapResponseDto[]> {
+    return await this.roadmapsRepository.findAll();
   }
-
-  async findAll(): Promise<Roadmap[]> {
-    return this.roadmapsRepository.findAll();
-  }
-
-  async findOne(id: string): Promise<Roadmap> {
-    const roadmap = await this.roadmapsRepository.findById(id);
-
+  async getRoadmapTree(roadmapId: string): Promise<RoadmapTreeDtoResponse> {
+    const roadmap = await this.roadmapsRepository.findById(roadmapId);
     if (!roadmap) {
-      throw new NotFoundException(`Roadmap with ID ${id} not found`);
+      throw new NotFoundException(`Roadmap with ID ${roadmapId} not found`);
+    }
+    const startingTopics = await this.buildTree(roadmapId);
+    return toRoadmapTreeDto(roadmap, startingTopics);
+  }
+
+  private async buildTree(roadmapId: string): Promise<TopicTreeDto[]> {
+    const topics = await this.topicsRepository.findByRoadmapId(roadmapId);
+    console.log(topics.length);
+    console.log(topics[0]);
+    const childrenMap = new Map<string, Topic[]>();
+
+    // Group by parentId
+    // parentId => [child ids]
+    /**
+     * we might have more than disconnected components
+     *  for every disconnected component,  we will have a starting node/topic that has parentTopicId = ""
+     *  in that case we will make an imaginary node/topic called "root" and we will make all the starting nodes points to it
+     */
+    for (const topic of topics) {
+      const parentId = topic.parentTopicId || 'root';
+      const childList = childrenMap.get(parentId) || [];
+      childList.push(topic);
+      childrenMap.set(parentId, childList);
     }
 
-    return roadmap;
+    const buildRecursive = (parentId: string): TopicTreeDto[] => {
+      const children = childrenMap.get(parentId) || [];
+      return children.map((topic) => {
+        const node = toTopicTreeDto(topic);
+        node.childTopics = buildRecursive(topic.topicId);
+        return node;
+      });
+    };
+
+    // without the shared root trick, we would have to find the starting nodes one by one
+    return buildRecursive('root');
   }
 }

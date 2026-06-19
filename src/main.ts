@@ -26,16 +26,18 @@ async function bootstrap() {
   );
 
   app.useGlobalFilters(new AllExceptionsFilter());
-
   app.useGlobalInterceptors(new ResponseInterceptor());
 
   const swaggerConfig = new DocumentBuilder()
     .setTitle('Roadmap Service API')
     .setDescription('API for managing roadmaps and topics')
     .setVersion('1.0')
+    .addServer('/')
     .build();
 
-  const swaggerDocument = SwaggerModule.createDocument(app, swaggerConfig);
+  const swaggerDocument = SwaggerModule.createDocument(app, swaggerConfig, {
+    ignoreGlobalPrefix: false,
+  });
 
   SwaggerModule.setup('docs', app, swaggerDocument);
 
@@ -44,7 +46,7 @@ async function bootstrap() {
     configService.get<number>('PORT') ||
     3000;
 
-  await app.listen(port);
+  await app.listen(port, '0.0.0.0');
 
   console.log(`Server running on http://localhost:${port}`);
   console.log(`Swagger docs running on http://localhost:${port}/docs`);

@@ -1,9 +1,9 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { HydratedDocument } from 'mongoose';
-import { TopicType } from '../enums/topic-type.enum';
-import { ChildTopic, ChildTopicSchema } from './child-topic.schema';
+import { HydratedDocument, Types } from 'mongoose';
+import { TopicType } from '../enums/topicType.enum';
 import { Position, PositionSchema } from './position.schema';
 import { Resource, ResourceSchema } from './resource.schema';
+import { Roadmap } from 'src/modules/roadmaps/schemas/roadmap.schema';
 
 export type TopicDocument = HydratedDocument<Topic>;
 
@@ -25,7 +25,7 @@ export class Topic {
     index: true,
     trim: true,
   })
-  id: string;
+  topicId: string;
 
   @Prop({
     required: true,
@@ -52,11 +52,12 @@ export class Topic {
   type: TopicType;
 
   @Prop({
+    type: Types.ObjectId,
+    ref: Roadmap.name,
     required: true,
     index: true,
-    trim: true,
   })
-  roadmapId: string;
+  roadmapId: Types.ObjectId;
 
   @Prop({
     type: PositionSchema,
@@ -71,10 +72,17 @@ export class Topic {
   resources: Resource[];
 
   @Prop({
-    type: [ChildTopicSchema],
-    default: [],
+    trim: true,
+    index: true,
   })
-  childTopics: ChildTopic[];
+  parentTopicId?: string;
+
+  @Prop({
+    type: [String],
+    default: [],
+    index: true,
+  })
+  path: string[];
 }
 
 export const TopicSchema = SchemaFactory.createForClass(Topic);

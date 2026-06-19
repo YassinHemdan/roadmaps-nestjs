@@ -1,28 +1,38 @@
-import { Roadmap } from '../schemas/roadmap.schema';
-import { RoadmapResponseDto } from '../dtos/response/roadmap-response.dto';
+import { Topic } from 'src/modules/topics/schemas/topic.schema';
+import {
+  RoadmapTreeDtoResponse,
+  TopicTreeDto,
+} from '../dtos/response/roadmapTree.dto';
+import { RoadmapDocument } from '../schemas/roadmap.schema';
 
-type RoadmapLike = Roadmap & {
-  createdAt?: Date | string;
-  updatedAt?: Date | string;
-};
+export function toTopicTreeDto(topic: Topic): TopicTreeDto {
+  return {
+    topicId: topic.topicId,
+    name: topic.name,
+    label: topic.label,
+    description: topic.description,
+    type: topic.type,
+    roadmapId: topic.roadmapId.toString(),
+    position: topic.position,
+    resources: topic.resources,
+    childTopics: [],
+  };
+}
 
-export class RoadmapMapper {
-  static toResponseDto(roadmap: RoadmapLike): RoadmapResponseDto {
-    return {
-      id: roadmap.id,
-      name: roadmap.name,
+export function toRoadmapTreeDto(
+  roadmap: RoadmapDocument,
+  childTopics: TopicTreeDto[],
+): RoadmapTreeDtoResponse {
+  return {
+    id: roadmap._id.toString(),
+    name: roadmap.name,
+    childTopics: childTopics,
+  };
+}
 
-      createdAt: roadmap.createdAt
-        ? new Date(roadmap.createdAt).toISOString()
-        : undefined,
-
-      updatedAt: roadmap.updatedAt
-        ? new Date(roadmap.updatedAt).toISOString()
-        : undefined,
-    };
-  }
-
-  static toResponseDtoList(roadmaps: RoadmapLike[]): RoadmapResponseDto[] {
-    return roadmaps.map((roadmap) => this.toResponseDto(roadmap));
-  }
+export function toRoadmaoResponseDto(roadmap: RoadmapDocument) {
+  return {
+    id: roadmap._id.toString(),
+    name: roadmap.name,
+  };
 }

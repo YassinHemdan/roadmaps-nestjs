@@ -1,92 +1,94 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import {
-  IsArray,
-  IsEnum,
-  IsNotEmpty,
-  IsOptional,
-  IsString,
-  ValidateNested,
-} from 'class-validator';
-import { Type } from 'class-transformer';
-import { TopicType } from '../../enums/topic-type.enum';
-import { PositionDto } from './position.dto';
-import { ResourceDto } from './resource.dto';
-import { ChildTopicDto } from './child-topic.dto';
+import { TopicType } from '../../enums/topicType.enum';
+import { PositionDto } from '../position.dto';
+import { ResourceDto } from '../resource.dto';
+import { Expose, Type } from 'class-transformer';
 
-export class CreateTopicDto {
+export class TopicDtoResponse {
   @ApiProperty({
     example: 'html-basics',
     description: 'Unique topic ID used by the application.',
   })
-  @IsString()
-  @IsNotEmpty()
-  id: string;
+  @Expose()
+  topicId: string;
 
   @ApiProperty({
     example: 'HTML Basics',
     description: 'Internal topic name.',
   })
-  @IsString()
-  @IsNotEmpty()
+  @Expose()
   name: string;
 
   @ApiProperty({
     example: 'HTML',
     description: 'Display label shown on the roadmap UI.',
   })
-  @IsString()
-  @IsNotEmpty()
+  @Expose()
   label: string;
 
   @ApiProperty({
     example: 'Learn the basics of HTML structure and semantic elements.',
     description: 'Topic description.',
   })
-  @IsString()
-  @IsNotEmpty()
+  @Expose()
   description: string;
 
   @ApiProperty({
     enum: TopicType,
     example: TopicType.TOPIC,
-    description: 'Topic type. Allowed values are topic and subtopic.',
+    description: 'Topic type.',
   })
-  @IsEnum(TopicType)
+  @Expose()
   type: TopicType;
 
   @ApiProperty({
     example: 'frontend-roadmap',
     description: 'ID of the roadmap this topic belongs to.',
   })
-  @IsString()
-  @IsNotEmpty()
+  @Expose()
   roadmapId: string;
 
   @ApiProperty({
     type: PositionDto,
     description: 'Topic position in the roadmap canvas.',
   })
-  @ValidateNested()
   @Type(() => PositionDto)
+  @Expose()
   position: PositionDto;
 
-  @ApiPropertyOptional({
+  @ApiProperty({
     type: [ResourceDto],
     description: 'Learning resources related to this topic.',
   })
-  @IsOptional()
-  @IsArray()
-  @ValidateNested({ each: true })
   @Type(() => ResourceDto)
-  resources?: ResourceDto[];
+  @Expose()
+  resources: ResourceDto[];
+
+  @ApiProperty({
+    example: 'anything',
+    description: 'Direct parent topicId',
+  })
+  @Expose()
+  parentTopicId?: string;
+
+  @ApiProperty({
+    example: '[introduction, learn a language, c++]',
+    description: 'Ids of the topic ancestors in order',
+  })
+  @Expose()
+  path: string[];
 
   @ApiPropertyOptional({
-    type: [ChildTopicDto],
-    description: 'Child or related topics.',
+    example: '2026-06-14T09:41:54.000Z',
+    description: 'Date when the topic was created.',
   })
-  @IsOptional()
-  @IsArray()
-  @ValidateNested({ each: true })
-  @Type(() => ChildTopicDto)
-  childTopics?: ChildTopicDto[];
+  @Expose()
+  createdAt?: string;
+
+  @ApiPropertyOptional({
+    example: '2026-06-14T09:41:54.000Z',
+    description: 'Date when the topic was last updated.',
+  })
+  @Expose()
+  updatedAt?: string;
 }

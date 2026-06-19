@@ -1,15 +1,14 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { TopicType } from '../../enums/topic-type.enum';
-import { ChildTopicResponseDto } from './child-topic-response.dto';
-import { PositionResponseDto } from './position-response.dto';
-import { ResourceResponseDto } from './resource-response.dto';
+import { PositionDto } from 'src/modules/topics/dtos/position.dto';
+import { ResourceDto } from 'src/modules/topics/dtos/resource.dto';
+import { TopicType } from 'src/modules/topics/enums/topicType.enum';
 
-export class TopicResponseDto {
+export class TopicTreeDto {
   @ApiProperty({
     example: 'html-basics',
     description: 'Unique topic ID used by the application.',
   })
-  id: string;
+  topicId: string;
 
   @ApiProperty({
     example: 'HTML Basics',
@@ -43,22 +42,22 @@ export class TopicResponseDto {
   roadmapId: string;
 
   @ApiProperty({
-    type: PositionResponseDto,
+    type: PositionDto,
     description: 'Topic position in the roadmap canvas.',
   })
-  position: PositionResponseDto;
+  position: PositionDto;
 
   @ApiProperty({
-    type: [ResourceResponseDto],
+    type: [ResourceDto],
     description: 'Learning resources related to this topic.',
   })
-  resources: ResourceResponseDto[];
+  resources: ResourceDto[];
 
   @ApiProperty({
-    type: [ChildTopicResponseDto],
-    description: 'Child or related topics.',
+    type: () => [TopicTreeDto],
+    description: 'A list of childTopics',
   })
-  childTopics: ChildTopicResponseDto[];
+  childTopics: TopicTreeDto[];
 
   @ApiPropertyOptional({
     example: '2026-06-14T09:41:54.000Z',
@@ -69,6 +68,38 @@ export class TopicResponseDto {
   @ApiPropertyOptional({
     example: '2026-06-14T09:41:54.000Z',
     description: 'Date when the topic was last updated.',
+  })
+  updatedAt?: string;
+}
+
+export class RoadmapTreeDtoResponse {
+  @ApiProperty({
+    example: 'frontend-roadmap',
+    description: 'Unique roadmap ID used by the application.',
+  })
+  id: string;
+
+  @ApiProperty({
+    example: 'Frontend Developer Roadmap',
+    description: 'Roadmap name.',
+  })
+  name: string;
+
+  @ApiProperty({
+    type: () => [TopicTreeDto],
+    description: 'A list of starting Topics',
+  })
+  childTopics: TopicTreeDto[];
+
+  @ApiPropertyOptional({
+    example: '2026-06-14T09:41:54.000Z',
+    description: 'Date when the roadmap was created.',
+  })
+  createdAt?: string;
+
+  @ApiPropertyOptional({
+    example: '2026-06-14T09:41:54.000Z',
+    description: 'Date when the roadmap was last updated.',
   })
   updatedAt?: string;
 }

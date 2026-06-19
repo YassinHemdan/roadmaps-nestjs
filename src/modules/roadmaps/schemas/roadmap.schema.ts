@@ -7,20 +7,13 @@ import { HydratedDocument } from 'mongoose';
   toJSON: {
     virtuals: true,
     versionKey: false,
-    transform: (_, ret) => {
+    transform: (_: any, ret: { _id: any; id?: string; [key: string]: any }) => {
+      ret.id = ret._id.toString();
       delete ret._id;
     },
   },
 })
 export class Roadmap {
-  @Prop({
-    required: true,
-    unique: true,
-    index: true,
-    trim: true,
-  })
-  id: string;
-
   @Prop({
     required: true,
     trim: true,

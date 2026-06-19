@@ -1,48 +1,37 @@
-import {
-  Body,
-  Controller,
-  Get,
-  HttpCode,
-  HttpStatus,
-  Param,
-  Post,
-} from '@nestjs/common';
-import { ApiBody, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
+import { ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
+import { RoadmapsService } from './roadmaps.service';
+import { Controller, Get, HttpCode, HttpStatus, Param } from '@nestjs/common';
+import { RoadmapTreeDtoResponse } from './dtos/response/roadmapTree.dto';
 import {
   ApiWrappedErrorResponses,
   ApiWrappedResponse,
-} from '../../common/decorators/api-wrapped-response.decorator';
-import { CreateRoadmapDto } from './dtos/request/create-roadmap.dto';
-import { RoadmapResponseDto } from './dtos/response/roadmap-response.dto';
-import { RoadmapMapper } from './mappers/roadmap.mapper';
-import { RoadmapsService } from './roadmaps.service';
+} from 'src/common/decorators/api-wrapped-response.decorator';
+import { RoadmapResponseDto } from './dtos/response/roadmap.dto';
 
 @ApiTags('Roadmaps')
 @Controller({ path: 'roadmaps', version: '1' })
 export class RoadmapsController {
   constructor(private readonly roadmapsService: RoadmapsService) {}
 
-  @Post()
-  @HttpCode(HttpStatus.CREATED)
+  @Get(':id')
+  @HttpCode(HttpStatus.OK)
   @ApiOperation({
-    summary: 'Create a roadmap',
-    description: 'Creates a new roadmap.',
+    summary: 'Get one roadmap',
+    description: 'Returns a single roadmap tree by its ID.',
   })
-  @ApiBody({
-    type: CreateRoadmapDto,
-    description: 'Roadmap creation payload.',
+  @ApiParam({
+    name: 'id',
+    description: 'Roadmap ID.',
+    example: 'frontend-roadmap',
   })
-  @ApiWrappedResponse(RoadmapResponseDto, {
-    status: 201,
-    description: 'Roadmap created successfully.',
+  @ApiWrappedResponse(RoadmapTreeDtoResponse, {
+    status: 200,
+    description: 'Roadmap returned successfully.',
   })
-  @ApiWrappedErrorResponses()
-  async create(
-    @Body() createRoadmapDto: CreateRoadmapDto,
-  ): Promise<RoadmapResponseDto> {
-    const roadmap = await this.roadmapsService.create(createRoadmapDto);
-
-    return RoadmapMapper.toResponseDto(roadmap);
+  async findRoadmapTree(
+    @Param('id') id: string,
+  ): Promise<RoadmapTreeDtoResponse> {
+    return await this.roadmapsService.getRoadmapTree(id);
   }
 
   @Get()
@@ -58,30 +47,6 @@ export class RoadmapsController {
   })
   @ApiWrappedErrorResponses()
   async findAll(): Promise<RoadmapResponseDto[]> {
-    const roadmaps = await this.roadmapsService.findAll();
-
-    return RoadmapMapper.toResponseDtoList(roadmaps);
-  }
-
-  @Get(':id')
-  @HttpCode(HttpStatus.OK)
-  @ApiOperation({
-    summary: 'Get one roadmap',
-    description: 'Returns a single roadmap by its application ID.',
-  })
-  @ApiParam({
-    name: 'id',
-    description: 'Roadmap ID.',
-    example: 'frontend-roadmap',
-  })
-  @ApiWrappedResponse(RoadmapResponseDto, {
-    status: 200,
-    description: 'Roadmap returned successfully.',
-  })
-  @ApiWrappedErrorResponses()
-  async findOne(@Param('id') id: string): Promise<RoadmapResponseDto> {
-    const roadmap = await this.roadmapsService.findOne(id);
-
-    return RoadmapMapper.toResponseDto(roadmap);
+    return await this.roadmapsService.findAll();
   }
 }
